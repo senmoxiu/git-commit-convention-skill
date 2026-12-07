@@ -1,0 +1,11 @@
+{
+  "name": "git-commit-convention-skill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "面向 AI 编程的 Git 提交规范 Skill：先看真实 diff、原子化拆分、说人话 Conventional Commits 与零依赖 commit-msg 校验脚本",
+  "scripts": {
+    "verify-commit-msg": "npx tsx skills/git-commit-convention/scripts/verify-commit-msg.ts",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
