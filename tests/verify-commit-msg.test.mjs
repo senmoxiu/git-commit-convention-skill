@@ -49,6 +49,8 @@ test('accepts valid Chinese and English Conventional Commits with body and break
   assert.match(runMsg('feat(auth): 支持刷新令牌轮换'), /ok: commit message verified/);
   assert.match(runMsg('fix(http): handle HTTP 429 retry-after header'), /ok: commit message verified/);
   assert.match(runMsg('docs: API 鉴权步骤补充校验说明'), /ok: commit message verified/);
+  assert.match(runMsg('refactor!: 移除 Node 18 兼容分支'), /ok: commit message verified/);
+  assert.match(runMsg('feat: 切换新配置格式\n\nBREAKING-CHANGE: 移除旧版 flat config'), /ok: commit message verified/);
 
   const multiLine = [
     'feat(api)!: 迁移认证接口到 v2',
@@ -98,6 +100,14 @@ test('rejects invalid headers, trailing periods, vague subjects, and missing bla
   );
   assert.throws(
     () => runMsg('feat(api)!: 变更响应结构\n\nBREAKING CHANGE:   '),
-    (err) => err.status === 1 && /non-empty description/.test(String(err.stderr)),
+    (err) => err.status === 1 && /single space and non-empty description/.test(String(err.stderr)),
+  );
+  assert.throws(
+    () => runMsg('feat(api): 变更响应结构\n\nbreaking change: 改为小写'),
+    (err) => err.status === 1 && /must be uppercase/.test(String(err.stderr)),
+  );
+  assert.throws(
+    () => runMsg('feat(api): 变更响应结构\n\nBREAKING CHANGE:缺少冒号后空格'),
+    (err) => err.status === 1 && /single space and non-empty description/.test(String(err.stderr)),
   );
 });

@@ -1,6 +1,6 @@
 # Git Commit Convention Skill
 
-面向 AI 编程的通用 Git 提交规范 Skill：先看仓库历史和真实暂存 diff、守住暂存区安全与原子化拆分、写说人话的 Conventional Commits，并附带零依赖 `commit-msg` 校验脚本。
+面向 AI 编程的通用 Git 提交规范 Skill，基于 [约定式提交 1.0.0](https://www.conventionalcommits.org/zh-hans/v1.0.0/)（Conventional Commits）与 Angular 推荐类型：先看仓库历史和真实暂存 diff、守住暂存区安全与原子化拆分、写说人话的提交信息，并附带零依赖 `commit-msg` 校验脚本。
 
 ## 解决什么问题
 

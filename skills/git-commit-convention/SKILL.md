@@ -6,7 +6,7 @@ license: MIT
 
 # Git 提交规范
 
-写给半年后翻 `git log` 的人（和未来的 AI）看，而不是给当下的自己交差。**只在不经授权不提交的前提下起草或执行提交**——仓库已有约定优先于本规范。
+写给半年后翻 `git log` 的人（和未来的 AI）看，而不是给当下的自己交差。基于 [约定式提交 1.0.0](https://www.conventionalcommits.org/zh-hans/v1.0.0/)（Conventional Commits）与 Angular 推荐类型，叠加 AI 提交防坑纪律。**仓库已有约定优先于本规范，未经明确授权不自动执行提交。**
 
 ## 一、动手前先做 3 步检查（别凭记忆编）
 
@@ -18,7 +18,7 @@ license: MIT
 
 ---
 
-## 二、Conventional Commits 格式
+## 二、约定式提交格式（v1.0.0）
 
 ```text
 <type>(<scope>)<!>: <subject>
@@ -28,12 +28,14 @@ license: MIT
 <footer>
 ```
 
-### 1. Type（必填，11 选 1）
+与语义化版本（SemVer）的对应关系：`fix` → `PATCH`，`feat` → `MINOR`，带 `!` 或 `BREAKING CHANGE`（任意类型均可）→ `MAJOR`；其余类型默认来自 `@commitlint/config-conventional`（Angular 约定），不影响版本号，团队也可按需增减。
+
+### 1. Type（必填）
 
 | Type | 什么时候用 |
 | --- | --- |
-| `feat` | 新增用户或调用方可见的功能 |
-| `fix` | 修复缺陷 |
+| `feat` | 新增用户或调用方可见的功能（对应 SemVer `MINOR`） |
+| `fix` | 修复缺陷（对应 SemVer `PATCH`） |
 | `refactor` | 重构代码（不加新功能、也不修 bug） |
 | `perf` | 性能优化 |
 | `docs` | 只改文档、注释或说明 |
@@ -42,24 +44,32 @@ license: MIT
 | `build` | 构建配置、打包脚本或依赖变更 |
 | `ci` | CI/CD 工作流配置变更 |
 | `chore` | 其余杂项维护（脚手架、工具配置等） |
-| `revert` | 回退之前的提交（正文写明原 commit SHA） |
+| `revert` | 回退之前的提交（建议用脚注 `Refs: <sha>` 标明被还原的提交） |
 
-### 2. Scope（可选）与破坏性变更 `!`
+### 2. Scope（可选）与破坏性变更（`!` / `BREAKING CHANGE:`）
 
-- `scope` 用简短小写词标明受影响模块（如 `auth`、`cli`、`parser`）；改动横跨多个模块时直接省略 scope，别硬凑 `(misc)` 或 `(all)`。
-- 有**不兼容的破坏性变更**时，在冒号前加 `!`（如 `feat(api)!: 迁移认证接口到 v2`），并在 footer 写清 `BREAKING CHANGE: <影响范围与迁移办法>`。
+- `scope` 用简短名词标明受影响模块（如 `auth`、`cli`、`parser`），放在圆括号内；改动横跨多个模块时直接省略 scope，别硬凑 `(misc)` 或 `(all)`。
+- 有**不兼容的破坏性变更**（任意 type 均可，对应 SemVer `MAJOR`）时，按规范有两种等价标法（二选一，也可并用）：
+  1. **前缀加 `!`**：把 `!` 紧贴冒号前（如 `feat(api)!: 迁移认证接口到 v2`）。仅用 `!` 时可省略脚注，但 subject 本身要说清破坏性变化；
+  2. **脚注写 `BREAKING CHANGE:`**（同义词 `BREAKING-CHANGE:`，**必须全大写**，冒号后紧跟一个空格再写影响与迁移说明）。
 
 ### 3. Subject（必填，一眼看懂改了什么）
 
-- **简短具体**：建议 ≤ 50 字符（硬上限 72 字符），**结尾不加句号**（`.` 或 `。`）。
+- 紧跟英文半角冒号和一个空格（`: `），建议 ≤ 50 字符（硬上限 72 字符），**结尾不加句号**（`.` 或 `。`）。
 - **英文首字母小写**（专有名词和全大写缩写如 `HTTP`、`API`、`README` 除外）；中英文与仓库历史保持一致。
 - **严禁空洞废话**：看到「更新代码 / 修复问题 / 优化逻辑 / misc / wip」立刻重写，说清**改了哪个对象、解决了什么行为**。
 
-### 4. Body 与 Footer（复杂改动时写）
+### 4. Body 与 Footer（按需填写）
 
-- 头部和正文之间**空一行**。
+- 头部与正文、正文与脚注之间均**空一行**；正文可分多段。
 - Body 只写 **「为什么这样改 + 关键行为变化」**，不要逐行复述 diff，也不要带入聊天/评审过程（不写「根据刚才讨论」「本轮修复了 reviewer 提的意见」）。
-- Footer 按需写 `BREAKING CHANGE: <说明>` 或引用关联项（`Closes #123` / `Refs #123`，无 Issue 时不强写）。
+- Footer 遵循 `git trailer` 格式：`<token>: <value>` 或 `<token> #<value>`，多词 token 用连字符 `-` 连接（如 `Reviewed-by: Z`、`Refs: #123`、`Closes #123`）；**唯一允许含空格的 token 是全大写的 `BREAKING CHANGE`**。没有 Issue 时不强写。
+- `revert` 推荐写法：
+  ```text
+  revert: 撤销实验性缓存层
+
+  Refs: 676104e, a215868
+  ```
 
 ---
 

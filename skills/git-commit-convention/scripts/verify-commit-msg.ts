@@ -157,10 +157,13 @@ export function verifyCommitMessage(raw: string, options: VerifyCommitOptions = 
 
   for (let i = 1; i < lines.length; i += 1) {
     const line = lines[i]
-    if (/^BREAKING[ -]CHANGE:/u.test(line)) {
-      const rest = line.replace(/^BREAKING[ -]CHANGE:/u, '').trim()
-      if (rest.length === 0) {
-        errors.push(`line ${i + 1}: \`BREAKING CHANGE:\` must include a non-empty description`)
+    // Conventional Commits v1.0.0 rules 12, 15, 16: BREAKING CHANGE / BREAKING-CHANGE
+    // MUST be uppercase and followed by `: ` plus a non-empty description.
+    if (/^breaking[ -]change\s*:/iu.test(line)) {
+      if (!/^BREAKING[ -]CHANGE:/u.test(line)) {
+        errors.push(`line ${i + 1}: breaking change footer token must be uppercase (\`BREAKING CHANGE:\` or \`BREAKING-CHANGE:\`)`)
+      } else if (!/^BREAKING[ -]CHANGE: \S/u.test(line)) {
+        errors.push(`line ${i + 1}: \`BREAKING CHANGE:\` must be followed by a single space and non-empty description`)
       }
     }
   }
